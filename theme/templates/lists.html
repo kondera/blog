@@ -1,0 +1,16 @@
+{% extends "page.html" %}
+{% block page_body %}
+{% if lists.intro | trim %}<div class="prose">{{ lists.intro | safe }}</div>{% endif %}
+{% if lists.sections %}
+<div class="list-sections">
+  {% for section in lists.sections %}
+  <section id="{{ section.id }}" class="prose">
+    <h2>{{ section.heading | safe }}</h2>
+    {{ section.body | safe }}
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<p>No lists yet.</p>
+{% endif %}
+{% endblock %}

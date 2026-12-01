@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ SITENAME }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<header class="post-header">
+  <p>404</p>
+  <h1>Page not found</h1>
+</header>
+<div class="prose">
+  <p>This page may have moved. <a href="{{ site_root }}/">Go to Writing</a> or <a href="{{ site_root }}/{{ SEARCH_URL }}">search for a post or note</a>.</p>
+</div>
+{% endblock %}

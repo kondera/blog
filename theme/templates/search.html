@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Search · {{ SITENAME }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ SITEURL }}/pagefind/pagefind-ui.css">
+<script src="{{ SITEURL }}/pagefind/pagefind-ui.js" defer></script>
+<script src="{{ SITEURL }}/theme/js/search.js" defer></script>
+{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">Search</h1>
+<div id="search" data-base-url="{{ SITEURL }}/"></div>
+<p id="search-status" role="status">Loading search…</p>
+<noscript><p>Browse posts on the <a href="{{ SITEURL }}/">Writing page</a>.</p></noscript>
+{% endblock %}

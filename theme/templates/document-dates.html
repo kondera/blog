@@ -1,0 +1,11 @@
+{% if document.date or document.modified %}
+<div class="meta">
+  {% if document.date %}
+  <span>Published <time datetime="{{ document.date.date().isoformat() }}">{{ document.locale_date }}</time></span>
+  {% endif %}
+  {% if document.date and document.modified %} · {% endif %}
+  {% if document.modified %}
+  <span>Updated <time datetime="{{ document.modified.date().isoformat() }}">{{ document.locale_modified }}</time></span>
+  {% endif %}
+</div>
+{% endif %}

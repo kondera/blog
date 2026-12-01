@@ -1,0 +1,12 @@
+<section class="post-list" aria-label="{{ listing_label }}">
+  {% for article in articles %}
+  <article class="post-preview">
+    <header class="post-preview-header">
+      <time datetime="{{ article.date.date().isoformat() }}">{{ article.locale_date }}</time>
+      <h2><a href="{{ SITEURL }}/{{ article.url }}">{{ article.title | striptags }}</a></h2>
+    </header>
+    {% set excerpt = article.content | opening_excerpt if show_opening else article.summary | striptags %}
+    {% if excerpt %}<p>{{ excerpt }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>

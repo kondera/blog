@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title | striptags }} · {{ SITENAME }}{% endblock %}
+{% block content %}
+<article data-pagefind-body>
+  <header{% if page.status != "published" or page.date or page.modified %} class="post-header"{% endif %}>
+    <h1 data-pagefind-meta="title"{% if page.status == "published" %} class="visually-hidden"{% endif %}>{{ page.title | striptags }}</h1>
+    {% set document = page %}
+    {% include "document-dates.html" %}
+  </header>
+  {% block page_body %}
+  <div class="prose">{{ page.content | safe }}</div>
+  {% endblock %}
+</article>
+{% endblock %}

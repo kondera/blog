@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Tags · {{ SITENAME }}{% endblock %}
+{% block head %}
+<script src="{{ SITEURL }}/theme/js/tag-graph.js" defer></script>
+{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">Tags</h1>
+{% if tags %}
+<div id="tag-controls" class="search-controls" hidden>
+  <label for="tag-filter">Find a tag</label>
+  <div class="search-field">
+    <input type="search" id="tag-filter" autocomplete="off">
+  </div>
+  <p id="tag-status" role="status"></p>
+</div>
+<ul class="tag-list" id="tag-list">
+  {% for topic, posts in tags | sort(attribute="0.name", case_sensitive=false) %}
+  <li><a href="{{ SITEURL }}/{{ topic.url }}" data-tag="{{ topic.slug }}"><span>{{ topic }}</span> <sup>{{ posts | length }}</sup></a></li>
+  {% endfor %}
+</ul>
+<details class="tag-graph" id="tag-graph" open hidden>
+  <summary>Article graph</summary>
+  <p id="graph-status" role="status"></p>
+  <ul class="graph-legend" aria-label="Graph legend">
+    <li class="graph-tag">Tag</li>
+    <li class="graph-article">Writing</li>
+    <li class="graph-til">TIL note</li>
+  </ul>
+  <div id="graph-network" class="graph-network" aria-label="Tag and article network">
+    <canvas aria-hidden="true"></canvas>
+    <div id="graph-nodes"></div>
+  </div>
+</details>
+<script type="application/json" id="graph-index">[
+{% for post in articles if post.tags %}
+{{ [post.title | striptags, SITEURL ~ "/" ~ post.url, post.tags | map(attribute="slug") | list, post.section] | tojson }}{{ "," if not loop.last }}
+{% endfor %}
+]</script>
+{% else %}
+<p>No tags yet.</p>
+{% endif %}
+{% endblock %}

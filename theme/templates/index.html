@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+{% set writing = articles | rejectattr("section", "equalto", "til") | list %}
+<h1 class="visually-hidden">Writing</h1>
+{% if writing %}
+  {% with articles = writing, listing_label = "Writing posts", show_opening = true %}
+    {% include "post-list.html" %}
+  {% endwith %}
+{% else %}
+<p>No posts yet.</p>
+{% endif %}
+{% endblock %}

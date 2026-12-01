@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Today I Learned · {{ SITENAME }}{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">Today I Learned</h1>
+{% set notes = articles | selectattr("section", "equalto", "til") | list %}
+{% if notes %}
+  {% with articles = notes, listing_label = "TIL notes", show_opening = true %}
+    {% include "post-list.html" %}
+  {% endwith %}
+{% else %}
+<p>No notes yet.</p>
+{% endif %}
+{% endblock %}

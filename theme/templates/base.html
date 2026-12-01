@@ -1,0 +1,46 @@
+{% set site_root = NOT_FOUND_BASE_PATH.rstrip("/") if output_file == NOT_FOUND_SAVE_AS else SITEURL %}
+{% set lists_page = pages | selectattr("slug", "equalto", "lists") | first %}
+{% if lists_page %}{% set lists = lists_page.content | split_lists %}{% endif %}
+{% set til_note = all_articles | default(articles, true) | default([]) | selectattr("section", "equalto", "til") | first %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="{{ site_root }}/theme/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="{{ site_root }}/theme/apple-touch-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block description %}{{ SITEDESCRIPTION }}{% endblock %}">
+  <title>{% block title %}{{ SITENAME }}{% endblock %}</title>
+  <script src="{{ site_root }}/theme/js/theme.js"></script>
+  <script src="{{ site_root }}/theme/js/glosses.js" defer></script>
+  <link rel="stylesheet" href="{{ site_root }}/theme/css/site.css">
+  <link rel="stylesheet" href="{{ site_root }}/theme/css/fonts.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Main navigation">
+      <a href="{{ site_root }}/"{% if output_file == "index.html" %} aria-current="page"{% endif %}>Writing</a>
+      {% if lists_page %}
+      {% for section in lists.sections %}
+      <a href="{{ site_root }}/{{ lists_page.url }}#{{ section.id }}">{{ section.title }}</a>
+      {% endfor %}
+      {% endif %}
+      {% if til_note %}
+      <a href="{{ site_root }}/{{ TIL_URL }}"{% if output_file == TIL_SAVE_AS %} aria-current="page"{% endif %}>TIL</a>
+      {% endif %}
+      <a href="{{ site_root }}/{{ TAGS_URL }}"{% if output_file == TAGS_SAVE_AS %} aria-current="page"{% endif %}>Tags</a>
+      <a href="{{ site_root }}/{{ SEARCH_URL }}"{% if output_file == SEARCH_SAVE_AS %} aria-current="page"{% endif %}>Search</a>
+      {% for item in pages if item.slug != "lists" %}
+      <a href="{{ site_root }}/{{ item.url }}"{% if page and page.url == item.url %} aria-current="page"{% endif %}>{{ "About" if item.slug == "about" else item.title | striptags }}</a>
+      {% endfor %}
+    </nav>
+    <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+      <span class="theme-moon" aria-hidden="true">☾</span>
+      <span class="theme-sun" aria-hidden="true">☀︎</span>
+    </button>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+</body>
+</html>

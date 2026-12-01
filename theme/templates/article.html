@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title | striptags }} · {{ SITENAME }}{% endblock %}
+{% block description %}{{ article.summary | striptags }}{% endblock %}
+{% block content %}
+<article data-pagefind-body>
+  <header class="post-header">
+    <h1 data-pagefind-meta="title">{{ article.title | striptags }}</h1>
+    {% if article.section == "til" %}
+    <a class="meta" href="{{ SITEURL }}/{{ TIL_URL }}">All TIL notes</a>
+    {% else %}
+    <p>{{ article.summary | striptags }}</p>
+    {% endif %}
+    {% set document = article %}
+    {% include "document-dates.html" %}
+    {% if article.tags %}
+    <ul class="tag-list article-tags" aria-label="Post tags">
+      {% for tag in article.tags | sort %}
+      <li><a data-pagefind-filter="Tags" href="{{ SITEURL }}/{{ tag.url }}">{{ tag }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </header>
+  {% if article.series %}
+  <nav class="series-nav" aria-label="Series" data-pagefind-ignore>
+    <p>{{ article.series.name }}</p>
+    <ol>
+      {% for part in article.series.all %}
+      <li><a href="{{ SITEURL }}/{{ part.url }}"{% if part == article %} aria-current="page"{% endif %}>{{ part.title | striptags }}</a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+  {% endif %}
+  <div class="prose">{{ article.content | safe }}</div>
+  {% if article.prev_article or article.next_article %}
+  <nav class="post-navigation" aria-label="Other posts" data-pagefind-ignore>
+    {% if article.prev_article %}
+    <a rel="prev" href="{{ SITEURL }}/{{ article.prev_article.url }}"><span>Previous post</span>{{ article.prev_article.title | striptags }}</a>
+    {% endif %}
+    {% if article.next_article %}
+    <a rel="next" href="{{ SITEURL }}/{{ article.next_article.url }}"><span>Next post</span>{{ article.next_article.title | striptags }}</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</article>
+{% endblock %}
