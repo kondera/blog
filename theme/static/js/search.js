@@ -8,10 +8,11 @@ if (window.PagefindUI) {
     bundlePath: new URL("pagefind/", base).pathname,
     showImages: false,
     showSubResults: true,
+    showEmptyFilters: false,
     pageSize: 10,
     translations: { placeholder: "Search posts and pages" },
   });
-  status.hidden = true;
 } else {
+  status.hidden = false;
   status.textContent = "Search could not load. Refresh the page to try again.";
 }

@@ -1,4 +1,4 @@
-{% if document.date or document.modified %}
+{% if document.date or document.modified or read_mins %}
 <div class="meta">
   {% if document.date %}
   <span>Published <time datetime="{{ document.date.date().isoformat() }}">{{ document.locale_date }}</time></span>
@@ -6,6 +6,9 @@
   {% if document.date and document.modified %} · {% endif %}
   {% if document.modified %}
   <span>Updated <time datetime="{{ document.modified.date().isoformat() }}">{{ document.locale_modified }}</time></span>
+  {% endif %}
+  {% if read_mins %}
+  <span data-pagefind-ignore>{% if document.date or document.modified %}· {% endif %}{{ read_mins }} min read</span>
   {% endif %}
 </div>
 {% endif %}

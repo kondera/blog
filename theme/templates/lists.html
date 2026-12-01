@@ -5,7 +5,7 @@
 <div class="list-sections">
   {% for section in lists.sections %}
   <section id="{{ section.id }}" class="prose">
-    <h2>{{ section.heading | safe }}</h2>
+    <h2{% if section.heading_id and section.heading_id != section.id %} id="{{ section.heading_id }}"{% endif %}>{{ section.heading | safe }}</h2>
     {{ section.body | safe }}
   </section>
   {% endfor %}

@@ -2,12 +2,14 @@ import logging
 import re
 from enum import StrEnum
 from html.parser import HTMLParser
+from os import environ
 from pathlib import Path
 from typing import ClassVar
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from markdown.extensions import Extension
+from markdown.extensions.toc import slugify_unicode
 from markdown.inlinepatterns import InlineProcessor
 from markdown.treeprocessors import Treeprocessor
 from markdown.util import AtomicString
@@ -54,6 +56,73 @@ class BibliographyHeading(Treeprocessor):
                 section[0].text = "Bibliography"
 
 
+class CaptionedImages(Treeprocessor):
+    @staticmethod
+    def make_figure(group):
+        if [child.tag for child in group] not in (["dt", "dd"], ["dt", "dd", "dd"]):
+            return None
+        term, caption, *credit = group
+        if len(term) != 1 or (term.text or "").strip():
+            return None
+        image = term[0]
+        if image.tag != "img" or (image.tail or "").strip():
+            return None
+
+        figure = ElementTree.Element("figure")
+        caption.tag = "figcaption"
+        figure.extend([image, caption])
+        if credit:
+            credit[0].tag = "div"
+            credit[0].set("class", "figure-credit")
+            caption.append(credit[0])
+        return figure
+
+    def run(self, root):
+        for parent in list(root.iter()):
+            for definitions in parent.findall("dl"):
+                groups = [[]]
+                for index, child in enumerate(definitions):
+                    if child.tag == "dt" and index and definitions[index - 1].tag == "dd":
+                        groups.append([])
+                    groups[-1].append(child)
+
+                # Markdown joins adjacent definitions into a single list.
+                blocks = []
+                for group in groups:
+                    figure = self.make_figure(group)
+                    if figure is not None:
+                        blocks.append(figure)
+                    else:
+                        if not blocks or blocks[-1].tag != "dl":
+                            blocks.append(ElementTree.Element("dl"))
+                        blocks[-1].extend(group)
+
+                if any(block.tag == "figure" for block in blocks):
+                    blocks[0].attrib.update(definitions.attrib)
+                    blocks[-1].tail = definitions.tail
+                    index = list(parent).index(definitions)
+                    parent[index:index + 1] = blocks
+
+
+class HeadingPermalinks(Treeprocessor):
+    def run(self, root):
+        for heading in root.iter():
+            if heading.tag not in ("h1", "h2", "h3", "h4", "h5", "h6"):
+                continue
+            fragment = heading.get("id")
+            if fragment:
+                ElementTree.SubElement(
+                    heading,
+                    "a",
+                    {
+                        "class": "heading-link",
+                        "href": "#" + fragment,
+                        "aria-label": "Link to this section",
+                        "data-pagefind-ignore": "",
+                    },
+                )
+
+
 class PostMarkdown(Extension):
     def extendMarkdown(self, md):
         language_tag = r"[a-zA-Z]+(?:-[a-zA-Z0-9]+)*"
@@ -63,7 +132,9 @@ class PostMarkdown(Extension):
         )
         md.inlinePatterns.register(Gloss(pattern, md), "inline-gloss", 155)
         md.treeprocessors.register(BibliographyHeading(md), "bibliography-heading", 45)
+        md.treeprocessors.register(CaptionedImages(md), "captioned-images", 7)
         md.treeprocessors.register(ServiceLinks(md), "service-links", 5)
+        md.treeprocessors.register(HeadingPermalinks(md), "heading-permalinks", 4)
 
 
 class ServiceLinks(Treeprocessor):
@@ -127,7 +198,13 @@ OUTPUT_PATH = str(ROOT / "dist")
 RELATIVE_URLS = True
 TYPOGRIFY = True
 PLUGIN_PATHS = [str(ROOT / "scripts")]
-PLUGINS = ["pelican.plugins.render_math", "pelican.plugins.series", "pelican.plugins.neighbors", "pelican.plugins.photos", "site_features"]
+PLUGINS = [
+    "pelican.plugins.render_math",
+    "pelican.plugins.series",
+    "pelican.plugins.photos",
+    "pelican.plugins.statistics",
+    "site_features",
+]
 PHOTO_LIBRARY = str(ROOT / "content" / "images")
 PHOTO_WATERMARK = False
 PHOTO_ARTICLE = (1440, 1440, 85)
@@ -139,6 +216,7 @@ MARKDOWN = {
     "extensions": [PostMarkdown()],
     "extension_configs": {
         **DEFAULT_CONFIG["MARKDOWN"]["extension_configs"],
+        "markdown.extensions.toc": {"marker": "", "slugify": slugify_unicode},
         "markdown.extensions.extra": {
             "footnotes": {
                 "USE_DEFINITION_ORDER": False,
@@ -153,8 +231,8 @@ SEARCH_SAVE_AS = "search/index.html"
 TIL_URL = "til/"
 TIL_SAVE_AS = "til/index.html"
 NOT_FOUND_SAVE_AS = "404.html"
-# Set this to "/blog" if the site is hosted at example.com/blog/.
-NOT_FOUND_BASE_PATH = ""
+# GitHub Pages supplies the prefix for project sites.
+NOT_FOUND_BASE_PATH = environ.get("PAGES_BASE_PATH", "").rstrip("/")
 
 ARTICLE_PATHS = ["entries"]
 FILENAME_METADATA = r"^(?P<date>\d{4}-\d{2}-\d{2})-(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)$"
@@ -170,7 +248,6 @@ PAGE_URL = "{slug}/"
 PAGE_SAVE_AS = "{slug}/index.html"
 PAGE_LANG_URL = "{slug}-{lang}/"
 PAGE_LANG_SAVE_AS = "{slug}-{lang}/index.html"
-TAGS_URL = "tags/"
 TAGS_SAVE_AS = "tags/index.html"
 ARTICLE_LANG_URL = "{section}/{slug}-{lang}/"
 ARTICLE_LANG_SAVE_AS = "{section}/{slug}-{lang}/index.html"
@@ -219,7 +296,9 @@ class ListHeadings(HTMLParser):
         if tag == "h2" and self.depth == 0:
             line, column = self.getpos()
             start = self.line_offsets[line - 1] + column
-            self.heading = (start, start + len(self.get_starttag_text()))
+            self.heading = (
+                start, start + len(self.get_starttag_text()), dict(attrs).get("id")
+            )
         if tag not in self.void_tags:
             self.depth += 1
 
@@ -232,7 +311,9 @@ class ListHeadings(HTMLParser):
         self.depth = max(0, self.depth - 1)
         if tag == "h2" and self.depth == 0 and self.heading is not None:
             line, column = self.getpos()
-            self.headings.append((*self.heading, self.line_offsets[line - 1] + column))
+            start, title_start, heading_id = self.heading
+            close = self.line_offsets[line - 1] + column
+            self.headings.append((start, title_start, close, heading_id))
             self.heading = None
 
 
@@ -241,7 +322,7 @@ def split_lists(html):
     intro_end = headings[0][0] if headings else len(html)
     sections = []
     used_ids = set()
-    for index, (_, title_start, close) in enumerate(headings):
+    for index, (_, title_start, close, heading_id) in enumerate(headings):
         end = headings[index + 1][0] if index + 1 < len(headings) else len(html)
         title_html = html[title_start:close]
         title = Markup(title_html).striptags()
@@ -260,7 +341,10 @@ def split_lists(html):
             suffix += 1
         used_ids.add(section_id)
         sections.append(
-            {"id": section_id, "title": title, "heading": title_html, "body": body}
+            {
+                "id": section_id, "title": title, "heading": title_html,
+                "heading_id": heading_id, "body": body,
+            }
         )
     return {"intro": html[:intro_end], "sections": sections}
 

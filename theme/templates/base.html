@@ -6,6 +6,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{{ site_root }}/theme/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="{{ site_root }}/theme/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +31,6 @@
       {% if til_note %}
       <a href="{{ site_root }}/{{ TIL_URL }}"{% if output_file == TIL_SAVE_AS %} aria-current="page"{% endif %}>TIL</a>
       {% endif %}
-      <a href="{{ site_root }}/{{ TAGS_URL }}"{% if output_file == TAGS_SAVE_AS %} aria-current="page"{% endif %}>Tags</a>
       <a href="{{ site_root }}/{{ SEARCH_URL }}"{% if output_file == SEARCH_SAVE_AS %} aria-current="page"{% endif %}>Search</a>
       {% for item in pages if item.slug != "lists" %}
       <a href="{{ site_root }}/{{ item.url }}"{% if page and page.url == item.url %} aria-current="page"{% endif %}>{{ "About" if item.slug == "about" else item.title | striptags }}</a>

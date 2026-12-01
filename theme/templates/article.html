@@ -10,8 +10,9 @@
     {% else %}
     <p>{{ article.summary | striptags }}</p>
     {% endif %}
-    {% set document = article %}
-    {% include "document-dates.html" %}
+    {% with document = article, read_mins = article.statistics.read_mins if article.statistics and article.section != "til" else none %}
+      {% include "document-dates.html" %}
+    {% endwith %}
     {% if article.tags %}
     <ul class="tag-list article-tags" aria-label="Post tags">
       {% for tag in article.tags | sort %}
@@ -32,12 +33,20 @@
   {% endif %}
   <div class="prose">{{ article.content | safe }}</div>
   {% if article.prev_article or article.next_article %}
-  <nav class="post-navigation" aria-label="Other posts" data-pagefind-ignore>
+  <nav class="post-navigation" aria-label="{{ 'TIL notes' if article.section == 'til' else 'Writing posts' }}" data-pagefind-ignore>
     {% if article.prev_article %}
-    <a rel="prev" href="{{ SITEURL }}/{{ article.prev_article.url }}"><span>Previous post</span>{{ article.prev_article.title | striptags }}</a>
+    <a rel="prev" href="{{ SITEURL }}/{{ article.prev_article.url }}">
+      <span aria-hidden="true">←</span>
+      <span class="visually-hidden">Previous entry </span>
+      <span class="post-navigation-title">{{ article.prev_article.title | striptags }}</span>
+    </a>
     {% endif %}
     {% if article.next_article %}
-    <a rel="next" href="{{ SITEURL }}/{{ article.next_article.url }}"><span>Next post</span>{{ article.next_article.title | striptags }}</a>
+    <a rel="next" href="{{ SITEURL }}/{{ article.next_article.url }}">
+      <span class="visually-hidden">Next entry </span>
+      <span class="post-navigation-title">{{ article.next_article.title | striptags }}</span>
+      <span aria-hidden="true">→</span>
+    </a>
     {% endif %}
   </nav>
   {% endif %}

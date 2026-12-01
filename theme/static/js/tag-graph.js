@@ -1,30 +1,20 @@
-const filter = document.getElementById("tag-filter");
+const graph = document.getElementById("tag-graph");
 
-if (filter) {
-  const tags = Array.from(document.querySelectorAll("[data-tag]"), link => ({
-    id: link.dataset.tag,
-    title: link.querySelector("span").textContent,
-    url: link.href,
-    item: link.closest("li"),
-    type: "tag",
-  }));
-  const graph = document.getElementById("tag-graph");
+if (graph) {
+  const tags = new Map(Array.from(document.querySelectorAll("#browse-tags [data-tag]"), link => [
+    link.dataset.tag,
+    { title: link.querySelector("span").textContent, url: link.href, type: "tag" },
+  ]));
   const network = document.getElementById("graph-network");
   const layer = document.getElementById("graph-nodes");
   const canvas = network.querySelector("canvas");
   const context = canvas.getContext("2d");
   const graphStatus = document.getElementById("graph-status");
-  const tagStatus = document.getElementById("tag-status");
   const posts = JSON.parse(document.getElementById("graph-index").textContent);
   const maxNodes = 65;
-  let visibleTags = tags;
-  let nodes = [];
-  let edges = [];
+  const nodes = [];
+  const edges = [];
   let focused = null;
-
-  function normalize(value) {
-    return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  }
 
   // A bounded force layout with repulsion, springs along links, and a pull toward the center.
   function layout() {
@@ -77,11 +67,12 @@ if (filter) {
   function draw() {
     if (!graph.open || network.hidden) return;
     const { width, height } = network.getBoundingClientRect();
+    if (!width || !height) return;
     const scale = window.devicePixelRatio || 1;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.scale(scale, scale);
-    context.strokeStyle = getComputedStyle(network).getPropertyValue("--muted").trim();
+    context.strokeStyle = getComputedStyle(network).color;
     for (const [a, b] of edges) {
       const connected = a === focused || b === focused;
       context.globalAlpha = focused ? (connected ? 0.95 : 0.13) : 0.42;
@@ -94,32 +85,34 @@ if (filter) {
   }
 
   function renderGraph() {
-    if (!context || !graph.open) return;
+    if (!graph.open || nodes.length) return;
 
-    const topics = new Map(visibleTags.map(tag => [tag.id, { ...tag }]));
+    const topics = new Set();
     const articles = [];
-    edges = [];
-    focused = null;
-
     for (const [title, url, slugs, section] of posts) {
-      const linkedTags = slugs.map(slug => topics.get(slug)).filter(Boolean);
-      if (!linkedTags.length) continue;
+      const linkedTags = Array.from(new Set(slugs), slug => tags.get(slug)).filter(Boolean);
+      const newTopics = linkedTags.filter(tag => !topics.has(tag));
+      if (!linkedTags.length || topics.size + articles.length + newTopics.length + 1 > maxNodes) {
+        continue;
+      }
+
       const article = { title, url, type: section === "til" ? "til" : "article" };
       articles.push(article);
-      for (const tag of linkedTags) edges.push([tag, article]);
+      for (const tag of linkedTags) {
+        topics.add(tag);
+        edges.push([tag, article]);
+      }
     }
-    nodes = [...topics.values(), ...articles];
-    layer.replaceChildren();
-    network.hidden = nodes.length === 0 || nodes.length > maxNodes;
 
-    if (network.hidden) {
-      graphStatus.textContent = nodes.length
-        ? "Filter the tags above to open a smaller network."
-        : "No matching tags to show.";
+    nodes.push(...topics, ...articles);
+    if (!nodes.length) {
+      network.hidden = true;
+      graphStatus.textContent = "The tagged entries are too large to show in the graph.";
       return;
     }
-
-    graphStatus.textContent = "Select a node to open its tag or article.";
+    graphStatus.textContent = articles.length < posts.length
+      ? `Showing ${articles.length} of ${posts.length} tagged entries.`
+      : "Select a node to open its tag or article.";
     layout();
     for (const node of nodes) {
       const link = document.createElement("a");
@@ -143,19 +136,6 @@ if (filter) {
     draw();
   }
 
-  function filterTags() {
-    const words = normalize(filter.value).trim().split(/\s+/).filter(Boolean);
-    visibleTags = tags.filter(tag => {
-      const label = normalize(tag.title);
-      const matches = words.every(word => label.includes(word));
-      tag.item.hidden = !matches;
-      return matches;
-    });
-    const count = visibleTags.length;
-    tagStatus.textContent = count ? count + (count === 1 ? " tag" : " tags") : "No tags found.";
-    renderGraph();
-  }
-
   if (context) {
     graph.hidden = false;
     graph.addEventListener("toggle", renderGraph);
@@ -165,8 +145,4 @@ if (filter) {
       attributeFilter: ["data-theme"],
     });
   }
-  filter.addEventListener("input", filterTags);
-  window.addEventListener("pageshow", filterTags);
-  filterTags();
-  document.getElementById("tag-controls").hidden = false;
 }

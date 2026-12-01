@@ -6,10 +6,10 @@ requires-python = ">=3.12"
 dependencies = [
     "marimo>=0.20.4,<0.21",
     "pagefind[bin]>=1.6.0",
-    "pelican-neighbors>=1.2.0",
     "pelican-photos>=1.6.2",
     "pelican-render-math>=1.0.5",
     "pelican-series>=3.1.1",
+    "pelican-statistics>=1.0.0,<2",
     "pelican[markdown]>=4.11,<5",
     "typogrify>=2.1,<3",
 ]

@@ -25,15 +25,13 @@ preview-tmux port="8001":
 export:
     uv run --locked scripts/export_notebooks.py
 
-# Create a draft post or TIL note.
+# Create a dated folder for a draft post or TIL note.
 [positional-arguments]
 new kind title:
     uv run --locked scripts/new_entry.py "$1" "$2"
 
-# Create a draft post in a folder for a notebook.
-[positional-arguments]
-new-bundle title:
-    uv run --locked scripts/new_entry.py post "$1" --bundle
+# Create a draft post for a notebook.
+new-bundle title: (new "post" title)
 
 # Open the example in marimo's editor.
 notebook:
