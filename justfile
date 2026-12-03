@@ -6,8 +6,8 @@ setup:
     uv sync --locked
 
 # Build the complete static site into dist/.
-build: export
-    uv run --locked pelican --fatal errors
+build fatal="errors": export
+    uv run --locked pelican --fatal {{quote(fatal)}}
 
 # Preview the blog and rebuild on content changes.
 [positional-arguments]

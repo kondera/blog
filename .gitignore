@@ -4,3 +4,4 @@ __pycache__/
 __marimo__/
 dist/
 dist-tmux-preview/
+.act-artifacts/
