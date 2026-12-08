@@ -1,4 +1,7 @@
 {% set site_root = NOT_FOUND_BASE_PATH.rstrip("/") if output_file == NOT_FOUND_SAVE_AS else SITEURL %}
+{% macro theme_asset(path) -%}
+  {{ site_root }}/{{ path }}?v={{ THEME_ASSET_VERSION }}
+{%- endmacro %}
 {% set lists_page = pages | selectattr("slug", "equalto", "lists") | first %}
 {% if lists_page %}{% set lists = lists_page.content | split_lists %}{% endif %}
 {% set til_note = all_articles | default(articles, true) | default([]) | selectattr("section", "equalto", "til") | first %}
@@ -7,19 +10,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="{{ site_root }}/theme/favicon.ico?v=3" sizes="any">
-  <link rel="apple-touch-icon" href="{{ site_root }}/theme/apple-touch-icon.png?v=3">
+  <link rel="icon" href="{{ theme_asset('theme/favicon.ico') }}" sizes="any">
+  <link rel="apple-touch-icon" href="{{ theme_asset('theme/apple-touch-icon.png') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block description %}{{ SITEDESCRIPTION }}{% endblock %}">
   <title>{% block title %}{{ SITENAME }}{% endblock %}</title>
-  <script src="{{ site_root }}/{{ PALETTE_DATA_SAVE_AS }}"></script>
-  <script src="{{ site_root }}/theme/js/palettes.js"></script>
-  <script src="{{ site_root }}/theme/js/theme.js"></script>
-  <script src="{{ site_root }}/theme/js/glosses.js" defer></script>
-  <link rel="stylesheet" href="{{ site_root }}/theme/css/site.css">
-  <link rel="stylesheet" href="{{ site_root }}/{{ PALETTE_STYLES_SAVE_AS }}">
-  <link rel="stylesheet" href="{{ site_root }}/theme/css/palettes.css">
-  <link rel="stylesheet" href="{{ site_root }}/theme/css/fonts.css">
+  <script src="{{ theme_asset(PALETTE_DATA_SAVE_AS) }}"></script>
+  <script src="{{ theme_asset('theme/js/palettes.js') }}"></script>
+  <script src="{{ theme_asset('theme/js/theme.js') }}"></script>
+  <script src="{{ theme_asset('theme/js/glosses.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ theme_asset('theme/css/site.css') }}">
+  <link rel="stylesheet" href="{{ theme_asset(PALETTE_STYLES_SAVE_AS) }}">
+  <link rel="stylesheet" href="{{ theme_asset('theme/css/palettes.css') }}">
+  <link rel="stylesheet" href="{{ theme_asset('theme/css/fonts.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -36,12 +39,12 @@
       <a href="{{ site_root }}/{{ TIL_URL }}"{% if output_file == TIL_SAVE_AS %} aria-current="page"{% endif %}>TIL</a>
       {% endif %}
       <a href="{{ site_root }}/{{ SEARCH_URL }}"{% if output_file == SEARCH_SAVE_AS %} aria-current="page"{% endif %}>Search</a>
-      {% for item in pages if item.slug != "lists" %}
+      {% for item in pages if item.slug != "lists" and item is not sameas(appearance_page) %}
       <a href="{{ site_root }}/{{ item.url }}"{% if page and page.url == item.url %} aria-current="page"{% endif %}>{{ "About" if item.slug == "about" else item.title | striptags }}</a>
       {% endfor %}
     </nav>
     <div class="theme-controls">
-      <a class="appearance-link" href="{{ site_root }}/{{ APPEARANCE_URL }}" aria-label="Appearance" title="Appearance"{% if output_file == APPEARANCE_SAVE_AS %} aria-current="page"{% endif %}>
+      <a class="appearance-link" href="{{ site_root }}/{{ appearance_page.url }}" aria-label="Appearance" title="Appearance"{% if output_file == appearance_page.save_as %} aria-current="page"{% endif %}>
         <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 8h4m4 0h8M4 16h8m4 0h4"/>
           <circle cx="10" cy="8" r="2"/>

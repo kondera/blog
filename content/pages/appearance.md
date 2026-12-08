@@ -1,4 +1,10 @@
+Title: Appearance
+Slug: appearance
+Template: appearance
+
 # Theme palettes
+
+Keep `Template: appearance` at the top of this file. Change `Slug` to change the page URL.
 
 Edit the six-digit hex colors below to change the built-in palettes. Each pair lists the light color first and the dark color second. `icon` lists the favicon background, letter, and dot. When `icon` is omitted, the Default palette uses the site favicon and other palettes use their dark page, text, and link colors.
 

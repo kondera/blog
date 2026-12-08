@@ -1,19 +1,25 @@
 """Load site palettes, connect entries, and build their search index."""
 
+import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
+from hashlib import sha256
 from pathlib import Path
 
 from pelican import signals
 
 
-def load_theme_palettes(generators):
-    generator = generators[0]
-    path = Path(generator.theme) / "THEMES.md"
+def load_theme_palettes(generator):
+    pages = [page for page in generator.pages if page.template == "appearance"]
+    if len(pages) != 1:
+        raise ValueError("Set 'Template: appearance' on exactly one published page.")
+    (appearance_page,) = pages
+    theme = Path(generator.theme)
+    path = Path(appearance_page.source_path)
     source = path.read_text(encoding="utf-8")
     blocks = re.findall(r"^```toml[ \t]*\n(.*?)^```[ \t]*$", source, re.MULTILINE | re.DOTALL)
     try:
@@ -55,7 +61,23 @@ def load_theme_palettes(generators):
                 raise ValueError(f"{path}: {key}.heading_font needs a Google Fonts family and weight.")
             heading_font = {"family": family.strip(), "weight": weight}
         palettes[key] = {"name": name, "colors": colors, "icon": icon, "heading_font": heading_font}
+    generator.context["appearance_page"] = appearance_page
     generator.context["THEME_PALETTES"] = palettes
+    generator.context["THEME_ASSET_VERSION"] = theme_asset_version(theme, palettes)
+
+
+def theme_asset_version(theme, palettes):
+    digest = sha256(json.dumps(palettes).encode("utf-8"))
+    paths = [
+        *(theme / "static").rglob("*"),
+        theme / "templates/palette_data.html",
+        theme / "templates/palette_styles.html",
+    ]
+    for path in sorted(paths):
+        if path.is_file():
+            digest.update(path.relative_to(theme).as_posix().encode("utf-8") + b"\0")
+            digest.update(sha256(path.read_bytes()).digest())
+    return digest.hexdigest()[:12]
 
 
 def palette_colors(path, palette, role, values, count):
@@ -91,9 +113,14 @@ def collect_search_files(generators):
     files = set()
     for generator in generators:
         generator.settings["_SEARCH_FILES"] = files
+        appearance_page = generator.context["appearance_page"]
         for kind in ("articles", "pages", "translations"):
             for document in getattr(generator, kind, []):
-                if document.status == "published" and document.save_as:
+                if (
+                    document.status == "published"
+                    and document.save_as
+                    and document.save_as != appearance_page.save_as
+                ):
                     files.add(document.save_as)
 
 
@@ -114,6 +141,6 @@ def build_search(pelican):
 
 def register():
     signals.article_generator_finalized.connect(link_section_neighbors)
-    signals.all_generators_finalized.connect(load_theme_palettes)
+    signals.page_generator_finalized.connect(load_theme_palettes)
     signals.all_generators_finalized.connect(collect_search_files)
     signals.finalized.connect(build_search)

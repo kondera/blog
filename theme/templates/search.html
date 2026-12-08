@@ -3,8 +3,8 @@
 {% block head %}
 <link rel="stylesheet" href="{{ SITEURL }}/pagefind/pagefind-ui.css">
 <script src="{{ SITEURL }}/pagefind/pagefind-ui.js" defer></script>
-<script src="{{ SITEURL }}/theme/js/search.js" defer></script>
-{% if tags %}<script src="{{ SITEURL }}/theme/js/tag-graph.js" defer></script>{% endif %}
+<script src="{{ theme_asset('theme/js/search.js') }}" defer></script>
+{% if tags %}<script src="{{ theme_asset('theme/js/tag-graph.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
 <h1 class="search-title">Search</h1>

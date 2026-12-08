@@ -20,9 +20,9 @@
     </div>
   </div>
 {% endmacro %}
-{% block title %}Appearance · {{ SITENAME }}{% endblock %}
+{% block title %}{{ page.title | striptags }} · {{ SITENAME }}{% endblock %}
 {% block content %}
-<h1>Appearance</h1>
+<h1>{{ page.title | striptags }}</h1>
 <div id="appearance-settings" class="appearance-settings" hidden>
   <fieldset class="palette-options" aria-label="Color palette">
     <div class="palette-choices">

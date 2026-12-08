@@ -2,7 +2,7 @@
 {% block title %}{{ article.title | striptags }} · {{ SITENAME }}{% endblock %}
 {% block description %}{{ article.summary | striptags }}{% endblock %}
 {% block head %}
-{% if article.table_of_contents %}<script src="{{ SITEURL }}/theme/js/article-reading.js" defer></script>{% endif %}
+{% if article.table_of_contents %}<script src="{{ theme_asset('theme/js/article-reading.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
 <article data-pagefind-body>

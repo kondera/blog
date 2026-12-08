@@ -232,10 +232,14 @@ MARKDOWN = {
     },
 }
 DIRECT_TEMPLATES = [
-    "index", "til", "tags", "search", "appearance", "palette_styles", "palette_data", "not_found",
+    "index",
+    "til",
+    "tags",
+    "search",
+    "palette_styles",
+    "palette_data",
+    "not_found",
 ]
-APPEARANCE_URL = "appearance/"
-APPEARANCE_SAVE_AS = "appearance/index.html"
 PALETTE_STYLES_SAVE_AS = "theme/css/preset-palettes.css"
 PALETTE_DATA_SAVE_AS = "theme/js/preset-palettes.js"
 SEARCH_URL = "search/"
