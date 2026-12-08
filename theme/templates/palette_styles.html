@@ -1,0 +1,8 @@
+/* Generated from theme/THEMES.md. */
+{% for id, palette in THEME_PALETTES.items() %}
+{% if id == "current" %}:root:not([data-palette]), {% endif %}:root[data-palette="{{ id }}"] {
+  {% for role, colors in palette.colors.items() %}
+  --{{ role }}: light-dark({{ colors[0] }}, {{ colors[1] }});
+  {% endfor %}
+}
+{% endfor %}

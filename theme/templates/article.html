@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ article.title | striptags }} · {{ SITENAME }}{% endblock %}
 {% block description %}{{ article.summary | striptags }}{% endblock %}
+{% block head %}
+{% if article.table_of_contents %}<script src="{{ SITEURL }}/theme/js/article-reading.js" defer></script>{% endif %}
+{% endblock %}
 {% block content %}
 <article data-pagefind-body>
   <header class="post-header">
@@ -31,7 +34,18 @@
     </ol>
   </nav>
   {% endif %}
-  <div class="prose">{{ article.content | safe }}</div>
+  <div class="article-reading">
+    {% if article.table_of_contents %}
+    <nav class="article-toc" aria-label="Contents" data-pagefind-ignore>
+      <p class="article-toc-title" hidden>{{ article.title | striptags }}</p>
+      <div class="article-toc-sections">
+        <progress class="article-progress" max="1" value="0" aria-label="Reading progress" hidden></progress>
+        {{ article.table_of_contents | safe }}
+      </div>
+    </nav>
+    {% endif %}
+    <div class="prose">{{ article.content | safe }}</div>
+  </div>
   {% if article.prev_article or article.next_article %}
   <nav class="post-navigation" aria-label="{{ 'TIL notes' if article.section == 'til' else 'Writing posts' }}" data-pagefind-ignore>
     {% if article.prev_article %}

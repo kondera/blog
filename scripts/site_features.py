@@ -1,12 +1,69 @@
-"""Connect published entries and build their search index."""
+"""Load site palettes, connect entries, and build their search index."""
 
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 from pelican import signals
+
+
+def load_theme_palettes(generators):
+    generator = generators[0]
+    path = Path(generator.theme) / "THEMES.md"
+    source = path.read_text(encoding="utf-8")
+    blocks = re.findall(r"^```toml[ \t]*\n(.*?)^```[ \t]*$", source, re.MULTILINE | re.DOTALL)
+    try:
+        definitions = tomllib.loads("\n".join(blocks))
+    except tomllib.TOMLDecodeError as error:
+        raise ValueError(f"{path}: {error}") from error
+    if "current" not in definitions:
+        raise ValueError(f"{path}: add a [current] palette for the site default.")
+
+    roles = ("page", "card", "text", "muted", "line", "code", "link", "match",
+             "syntax_keyword", "syntax_string", "syntax_number")
+    palettes = {}
+    for key, definition in definitions.items():
+        if key == "custom" or not re.fullmatch(r"[a-z][a-z0-9-]*", key):
+            raise ValueError(f"{path}: invalid palette ID {key!r}.")
+        name = definition.get("name") if isinstance(definition, dict) else None
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"{path}: palette {key!r} needs a display name.")
+        colors = {
+            role.replace("_", "-"): palette_colors(path, key, role, definition.get(role), 2)
+            for role in roles
+        }
+        icon = None
+        if "icon" in definition:
+            icon = palette_colors(path, key, "icon", definition["icon"], 3)
+        elif key != "current":
+            icon = [colors[role][1] for role in ("page", "text", "link")]
+        heading_font = definition.get("heading_font")
+        if heading_font is not None:
+            family = heading_font.get("family") if isinstance(heading_font, dict) else None
+            weight = heading_font.get("weight") if isinstance(heading_font, dict) else None
+            if (
+                not isinstance(family, str)
+                or not re.fullmatch(r"[A-Za-z0-9 -]+", family)
+                or not family.strip()
+                or type(weight) is not int
+                or not 1 <= weight <= 1000
+            ):
+                raise ValueError(f"{path}: {key}.heading_font needs a Google Fonts family and weight.")
+            heading_font = {"family": family.strip(), "weight": weight}
+        palettes[key] = {"name": name, "colors": colors, "icon": icon, "heading_font": heading_font}
+    generator.context["THEME_PALETTES"] = palettes
+
+
+def palette_colors(path, palette, role, values, count):
+    if not isinstance(values, list) or len(values) != count or not all(
+        isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) for value in values
+    ):
+        raise ValueError(f"{path}: {palette}.{role} must have {count} hex colors like '#245c51'.")
+    return values
 
 
 def link_section_neighbors(generator):
@@ -57,5 +114,6 @@ def build_search(pelican):
 
 def register():
     signals.article_generator_finalized.connect(link_section_neighbors)
+    signals.all_generators_finalized.connect(load_theme_palettes)
     signals.all_generators_finalized.connect(collect_search_files)
     signals.finalized.connect(build_search)

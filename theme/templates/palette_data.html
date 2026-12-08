@@ -1,0 +1,6 @@
+// Generated from theme/THEMES.md.
+const presetPalettes = {
+  {% for id, palette in THEME_PALETTES.items() %}
+  {{ id | tojson }}: { icon: {{ palette.icon | tojson }}, headingFont: {{ palette.heading_font | tojson }} },
+  {% endfor %}
+};

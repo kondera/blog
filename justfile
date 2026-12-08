@@ -15,12 +15,6 @@ preview port="8000":
     uv run --locked scripts/export_notebooks.py --if-needed
     uv run --locked scripts/preview.py --port "$1" --fatal errors
 
-# Compare three layouts on the homepage in a separate local preview.
-[positional-arguments]
-preview-tmux port="8001":
-    uv run --locked scripts/export_notebooks.py --if-needed --output dist-tmux-preview
-    uv run --locked scripts/preview.py --port "$1" --output dist-tmux-preview --fatal errors -e 'THEME_TEMPLATES_OVERRIDES=["theme/tmux-prototype"]'
-
 # Regenerate browser notebooks after editing their Python source.
 export:
     uv run --locked scripts/export_notebooks.py

@@ -1,4 +1,5 @@
 {% extends "page.html" %}
+{% block body_class %}lists-page{% endblock %}
 {% block page_body %}
 {% if lists.intro | trim %}<div class="prose">{{ lists.intro | safe }}</div>{% endif %}
 {% if lists.sections %}

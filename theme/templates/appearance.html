@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% macro palette_option(id, name) %}
+  <label>
+    <input class="visually-hidden" type="radio" name="palette" value="{{ id }}"{% if id == "current" %} checked{% endif %}>
+    <span>{{ name }}</span>
+  </label>
+{% endmacro %}
+{% macro color_row(id, name) %}
+  <div class="appearance-row">
+    <label for="{{ id }}">{{ name }}</label>
+    <div class="hex-color">
+      <input id="{{ id }}" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" pattern="#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})" required aria-describedby="palette-hex-help">
+      <details class="color-picker">
+        <summary aria-label="Pick {{ name | lower }} color"></summary>
+        <div class="appearance-menu color-picker-menu" role="group" aria-label="{{ name }} color">
+          <div class="color-area" role="group" tabindex="0" aria-label="Saturation and brightness. Use the arrow keys to adjust."></div>
+          <input class="color-hue" type="range" min="0" max="360" value="0" aria-label="{{ name }} hue">
+        </div>
+      </details>
+    </div>
+  </div>
+{% endmacro %}
+{% block title %}Appearance · {{ SITENAME }}{% endblock %}
+{% block content %}
+<h1>Appearance</h1>
+<div id="appearance-settings" class="appearance-settings" hidden>
+  <fieldset class="palette-options" aria-label="Color palette">
+    <div class="palette-choices">
+      {% for id, palette in THEME_PALETTES.items() %}
+      {{ palette_option(id, palette.name) }}
+      {% endfor %}
+      {{ palette_option("custom", "Custom") }}
+    </div>
+  </fieldset>
+  <div id="custom-palette" role="group" aria-label="Custom colors" hidden>
+    <p id="palette-hex-help">Enter a hex color such as <code>#245c51</code>.</p>
+    <div class="appearance-row">
+      <span id="palette-harmony-label">Color harmony</span>
+      <select id="palette-harmony" aria-labelledby="palette-harmony-label">
+        <option value="analogous">Analogous</option>
+        <option value="complementary">Complementary</option>
+        <option value="triadic">Triadic</option>
+        <option value="manual">Manual</option>
+      </select>
+    </div>
+    {{ color_row("palette-accent", "Accent") }}
+    {{ color_row("palette-companion", "Companion") }}
+  </div>
+  <div class="appearance-row">
+    <span id="reading-font-label">Reading font</span>
+    <select id="reading-font" aria-labelledby="reading-font-label">
+      <option value="source-serif">Source Serif 4</option>
+      <option value="lora">Lora</option>
+      <option value="georgia">Georgia</option>
+      <option value="atkinson">Atkinson Hyperlegible Next</option>
+      <option value="sans">System sans-serif</option>
+      <option value="plex-mono">IBM Plex Mono</option>
+      <option value="mono">System monospace</option>
+    </select>
+  </div>
+  <div class="appearance-actions">
+    <button id="appearance-random" type="button">Random colors</button>
+    <button id="appearance-reset" type="button">Reset appearance</button>
+  </div>
+</div>
+<noscript><p>Appearance settings need JavaScript.</p></noscript>
+<section class="appearance-preview" aria-labelledby="reading-preview-title">
+  <div class="prose">
+    <h2 id="reading-preview-title">Reading preview</h2>
+    <p>The quick brown fox jumps over the lazy dog.</p>
+  </div>
+</section>
+{% endblock %}

@@ -20,17 +20,12 @@ document.querySelectorAll(".inline-gloss").forEach((word) => {
   }
   translation.textContent = word.dataset.translation;
   word.append(translation);
-
-  let pointerType;
-
-  word.addEventListener("pointerdown", (event) => {
-    pointerType = event.pointerType;
-  });
+  word.tabIndex = 0;
   word.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") translateGloss(word);
+    if (event.pointerType !== "touch") translateGloss(word);
   });
   word.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse" && activeGloss === word && !word.matches(":focus-visible")) {
+    if (event.pointerType !== "touch" && activeGloss === word && !word.matches(":focus-visible")) {
       restoreGloss();
     }
   });
@@ -40,18 +35,6 @@ document.querySelectorAll(".inline-gloss").forEach((word) => {
   word.addEventListener("blur", () => {
     if (activeGloss === word) restoreGloss();
   });
-  word.addEventListener("click", (event) => {
-    const mouseClick = event.detail > 0 && (event.pointerType || pointerType) === "mouse";
-    if (activeGloss === word && !mouseClick) {
-      restoreGloss();
-    } else {
-      translateGloss(word);
-    }
-  });
-});
-
-document.addEventListener("pointerdown", (event) => {
-  if (activeGloss && !activeGloss.contains(event.target)) restoreGloss();
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") restoreGloss();

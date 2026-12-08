@@ -35,17 +35,17 @@ class Gloss(InlineProcessor):
         translation = self.unescape(translation).strip()
         if not original or not translation:
             return None, None, None
-        button = ElementTree.Element(
-            "button",
-            {"class": "inline-gloss", "type": "button", "data-translation": translation},
+        gloss = ElementTree.Element(
+            "span",
+            {"class": "inline-gloss", "data-translation": translation},
         )
         if translation_language:
-            button.set("data-translation-language", translation_language)
-        source = ElementTree.SubElement(button, "span", {"class": "gloss-source"})
+            gloss.set("data-translation-language", translation_language)
+        source = ElementTree.SubElement(gloss, "span", {"class": "gloss-source"})
         if source_language:
             source.set("lang", source_language)
         source.text = AtomicString(original)
-        return button, match.start(), match.end()
+        return gloss, match.start(), match.end()
 
 
 class BibliographyHeading(Treeprocessor):
@@ -160,9 +160,8 @@ class ServiceLinks(Treeprocessor):
             if service is None or destination.scheme not in ("http", "https"):
                 continue
             slug, name = service
-            ElementTree.SubElement(
-                link, "span", {"class": f"service-icon service-{slug}", "aria-hidden": "true"}
-            )
+            classes = link.get("class") or ""
+            link.set("class", f"{classes} service-link service-{slug}".strip())
             if name.casefold() not in "".join(link.itertext()).casefold():
                 ElementTree.SubElement(
                     link, "span", {"class": "visually-hidden"}
@@ -170,6 +169,13 @@ class ServiceLinks(Treeprocessor):
 
 
 class TaggedMarkdownReader(MarkdownReader):
+    def _parse_metadata(self, meta):
+        # Pelican reuses the Markdown parser to render formatted metadata.
+        table_of_contents = self._md.toc if self._md.toc_tokens else ""
+        metadata = super()._parse_metadata(meta)
+        metadata["table_of_contents"] = table_of_contents
+        return metadata
+
     def read(self, source_path):
         content, metadata = super().read(source_path)
         tags = metadata.get("tags")
@@ -225,7 +231,13 @@ MARKDOWN = {
         },
     },
 }
-DIRECT_TEMPLATES = ["index", "til", "tags", "search", "not_found"]
+DIRECT_TEMPLATES = [
+    "index", "til", "tags", "search", "appearance", "palette_styles", "palette_data", "not_found",
+]
+APPEARANCE_URL = "appearance/"
+APPEARANCE_SAVE_AS = "appearance/index.html"
+PALETTE_STYLES_SAVE_AS = "theme/css/preset-palettes.css"
+PALETTE_DATA_SAVE_AS = "theme/js/preset-palettes.js"
 SEARCH_URL = "search/"
 SEARCH_SAVE_AS = "search/index.html"
 TIL_URL = "til/"
