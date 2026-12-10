@@ -195,8 +195,8 @@ class TaggedMarkdownReader(MarkdownReader):
 
 
 ROOT = Path(__file__).resolve().parent
-SITENAME = "Fieldnotes"
-AUTHOR = SITENAME
+SITENAME = "Small Attempts"
+AUTHOR = "Krzysztof Kondera"
 SITEDESCRIPTION = "Notes on code, data, and learning by doing."
 PATH = str(ROOT / "content")
 THEME = str(ROOT / "theme")
